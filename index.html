@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAIJA INTEL — Nigeria Intelligence Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ====================================================
+   DESIGN TOKENS
+==================================================== */
+:root {
+  --bg0: #030810;
+  --bg1: #070f1d;
+  --bg2: #0b1628;
+  --bg3: #101e35;
+  --bg4: #162440;
+  --b1: rgba(255,255,255,0.04);
+  --b2: rgba(255,255,255,0.08);
+  --b3: rgba(0,255,135,0.18);
+  --green: #00ff87;
+  --green-d: rgba(0,255,135,0.15);
+  --gold: #ffbe38;
+  --gold-d: rgba(255,190,56,0.15);
+  --cyan: #00c8ff;
+  --cyan-d: rgba(0,200,255,0.12);
+  --red: #ff4050;
+  --t1: #e5edf5;
+  --t2: #6a8aaa;
+  --t3: #334560;
+  --fw: 'Syne', sans-serif;
+  --fb: 'Outfit', sans-serif;
+  --fd: 'JetBrains Mono', monospace;
+  --lw: 262px;
+  --rw: 278px;
+}
+
+/* ====================================================
+   RESET
+==================================================== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg0);color:var(--t1);font-family:var(--fb);font-size:13px;line-height:1.5}
+button{border:none;outline:none;cursor:pointer;background:transparent}
+
+/* ====================================================
+   LAYOUT
+==================================================== */
+#shell{display:flex;height:100vh;overflow:hidden;padding-top:50px}
+#lp,#cp,#rp{height:100%;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--b2) transparent}
+#lp::-webkit-scrollbar,#cp::-webkit-scrollbar,#rp::-webkit-scrollbar{width:3px}
+#lp::-webkit-scrollbar-thumb,#cp::-webkit-scrollbar-thumb,#rp::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+#lp{width:var(--lw);min-width:var(--lw);background:var(--bg1);border-right:1px solid var(--b1);flex-shrink:0}
+#cp{flex:1;min-width:0;background:var(--bg0)}
+#rp{width:var(--rw);min-width:var(--rw);background:var(--bg1);border-left:1px solid var(--b1);flex-shrink:0}
+
+/* ====================================================
+   HEADER
+==================================================== */
+#hdr{position:fixed;top:0;left:0;right:0;height:50px;background:rgba(3,8,16,.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--b1);z-index:100;display:flex;align-items:center;padding:0 18px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-ico{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--green),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.brand-name{font-family:var(--fw);font-weight:800;font-size:15px;letter-spacing:.07em;background:linear-gradient(90deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand-sub{font-size:9px;color:var(--t3);font-family:var(--fd);letter-spacing:.12em}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.chip{font-family:var(--fd);font-size:9px;padding:3px 9px;border-radius:10px;border:1px solid var(--b2);color:var(--t3);letter-spacing:.07em}
+.chip.on{border-color:var(--green);color:var(--green);background:var(--green-d)}
+
+/* ====================================================
+   LEFT PANEL — CATEGORIES
+==================================================== */
+.lp-hd{padding:18px 16px 12px;border-bottom:1px solid var(--b1)}
+.lp-hd h2{font-family:var(--fw);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--t3)}
+.cat-group{border-bottom:1px solid var(--b1)}
+.cat-hd{display:flex;align-items:center;gap:8px;padding:10px 16px;cursor:pointer;transition:background .2s;user-select:none}
+.cat-hd:hover{background:rgba(255,255,255,0.025)}
+.cat-hd.open{background:var(--green-d)}
+.cat-ico{width:27px;height:27px;border-radius:7px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:background .2s}
+.cat-hd.open .cat-ico{background:rgba(0,255,135,.2)}
+.cat-lbl{flex:1;font-size:12px;font-weight:500;color:var(--t2);transition:color .2s}
+.cat-hd:hover .cat-lbl,.cat-hd.open .cat-lbl{color:var(--t1)}
+.cat-arr{font-size:9px;color:var(--t3);transition:transform .3s}
+.cat-hd.open .cat-arr{transform:rotate(180deg);color:var(--green)}
+.cat-opts{display:none;padding:3px 0;background:rgba(0,0,0,.15)}
+.cat-opts.show{display:block;animation:drop .22s ease}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.opt{display:flex;align-items:center;gap:7px;padding:7px 16px 7px 28px;cursor:pointer;transition:all .15s;border-left:2px solid transparent;margin-left:12px}
+.opt:hover{background:rgba(255,255,255,.025);border-left-color:var(--b2)}
+.opt.sel{background:rgba(0,255,135,.05);border-left-color:var(--green)}
+.opt-dot{width:4px;height:4px;border-radius:50%;background:var(--t3);flex-shrink:0;transition:all .2s}
+.opt.sel .opt-dot{background:var(--green);box-shadow:0 0 5px var(--green)}
+.opt-lbl{flex:1;font-size:11px;color:var(--t3);transition:color .15s}
+.opt:hover .opt-lbl,.opt.sel .opt-lbl{color:var(--t1)}
+.opt-tag{font-family:var(--fd);font-size:8px;padding:2px 5px;border-radius:3px;background:var(--bg4);color:var(--t3)}
+.opt.sel .opt-tag{background:var(--green-d);color:var(--green)}
+/* Left panel bottom info */
+.lp-foot{padding:14px 16px;border-top:1px solid var(--b1);margin-top:auto}
+.lp-stat{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--b1)}
+.lp-sn{font-size:10px;color:var(--t3)}
+.lp-sv{font-family:var(--fd);font-size:10px;color:var(--t1)}
+
+/* ====================================================
+   CENTER PANEL — MAP
+==================================================== */
+#map-wrap{padding:22px 24px 10px}
+.map-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.map-title-block h1{font-family:var(--fw);font-size:24px;font-weight:800;letter-spacing:.05em;background:linear-gradient(135deg,var(--t1) 60%,var(--t2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.map-meta-line{font-family:var(--fd);font-size:9px;color:var(--t3);letter-spacing:.1em;margin-top:4px}
+.map-chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+
+/* 3D Perspective */
+.persp-wrap{perspective:800px;perspective-origin:50% 10%;display:flex;justify-content:center;margin-bottom:12px;position:relative}
+.tilt-box{transform:rotateX(20deg);transform-style:preserve-3d;transition:transform .7s cubic-bezier(.25,.46,.45,.94);display:inline-block;position:relative}
+.tilt-box:hover{transform:rotateX(8deg)}
+
+/* Map surface */
+.map-srf{position:relative;display:inline-block;filter:drop-shadow(0 28px 45px rgba(0,0,0,.85)) drop-shadow(0 0 50px rgba(0,40,80,.3))}
+
+/* SVG map */
+#nsvg{width:100%;max-width:490px;height:auto;overflow:visible;display:block}
+
+/* Zone paths */
+.zone{stroke:#060e1e;stroke-width:1.2;cursor:pointer;transition:fill .55s ease,filter .3s ease,opacity .3s ease;transform-box:fill-box;transform-origin:center}
+.zone:hover{stroke:rgba(0,255,135,.4);stroke-width:1.5;filter:brightness(1.45) drop-shadow(0 -3px 10px rgba(0,255,135,.25))}
+.zone.dim{opacity:.22}
+
+/* Zone labels */
+.zlbl{font-family:var(--fw);font-size:8.5px;font-weight:700;fill:rgba(255,255,255,.65);text-anchor:middle;dominant-baseline:middle;pointer-events:none;letter-spacing:.12em;text-transform:uppercase}
+.zlbl2{font-family:var(--fd);font-size:5.8px;fill:rgba(255,255,255,.3);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+
+/* Map overlays */
+.mgrid{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;opacity:.03;background-image:linear-gradient(var(--cyan) 1px,transparent 1px),linear-gradient(90deg,var(--cyan) 1px,transparent 1px);background-size:28px 28px}
+.scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(0,255,135,.3),transparent);pointer-events:none;animation:scan 4s linear infinite}
+@keyframes scan{from{top:0;opacity:1}to{top:100%;opacity:0}}
+.corner{position:absolute;width:18px;height:18px;border-color:rgba(0,200,255,.25);border-style:solid;pointer-events:none}
+.c-tl{top:6px;left:6px;border-width:1px 0 0 1px}
+.c-tr{top:6px;right:6px;border-width:1px 1px 0 0}
+.c-bl{bottom:6px;left:6px;border-width:0 0 1px 1px}
+.c-br{bottom:6px;right:6px;border-width:0 1px 1px 0}
+
+/* Rain canvas */
+#rainc{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;display:none}
+
+/* Legend */
+#legend{position:absolute;bottom:10px;right:16px;background:rgba(7,15,28,.9);backdrop-filter:blur(12px);border:1px solid var(--b2);border-radius:8px;padding:9px 11px;min-width:115px;display:none}
+#legend.show{display:block;animation:fadein .3s ease}
+.leg-t{font-family:var(--fd);font-size:8px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.leg-r{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+.leg-sw{width:18px;height:7px;border-radius:2px}
+.leg-lb{font-size:9px;color:var(--t2)}
+
+/* ====================================================
+   DATA BANNER
+==================================================== */
+#banner{display:none;align-items:center;gap:9px;background:var(--bg2);border:1px solid var(--b2);border-radius:8px;padding:8px 13px;margin:0 24px 14px}
+#banner.show{display:flex;animation:fadein .3s ease}
+.bn-ico{font-size:13px}
+.bn-txt{font-size:11px;color:var(--t2);flex:1}
+.bn-txt strong{color:var(--t1)}
+.bn-badge{font-family:var(--fd);font-size:9px;padding:2px 7px;border-radius:8px;background:var(--green-d);color:var(--green)}
+
+/* ====================================================
+   DATA SECTION
+==================================================== */
+#data-sec{padding:0 24px 32px}
+#welcome{padding:36px 20px;text-align:center}
+#welcome h3{font-family:var(--fw);font-size:17px;font-weight:700;color:var(--t2);margin-bottom:7px}
+#welcome p{font-size:11px;color:var(--t3);line-height:1.7}
+.flag-bar{height:3px;background:linear-gradient(90deg,#008751 33.3%,#fff 33.3%,#fff 66.6%,#008751 66.6%);border-radius:1px;opacity:.25;margin:14px auto 0;max-width:180px}
+#data-view{display:none}
+#data-view.show{display:block;animation:fadein .4s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Section headers */
+.sec-hd{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding-top:6px}
+.sec-hd hr{flex:1;border:none;border-top:1px solid var(--b1)}
+.sec-hd span{font-family:var(--fw);font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+
+/* Zone cards grid */
+.zc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.zc{background:var(--bg2);border:1px solid var(--b1);border-radius:9px;padding:10px 12px;cursor:pointer;transition:all .25s}
+.zc:hover{border-color:var(--b3);background:var(--bg3)}
+.zc-bar{width:100%;height:3px;border-radius:1px;margin-bottom:8px}
+.zc-name{font-family:var(--fw);font-size:8.5px;font-weight:700;color:var(--t2);letter-spacing:.07em;text-transform:uppercase}
+.zc-val{font-family:var(--fd);font-size:15px;font-weight:600;color:var(--t1);margin-top:3px}
+.zc-sub{font-size:9px;color:var(--t3);margin-top:2px;line-height:1.4}
+
+/* Chart cards */
+.chart-card{background:var(--bg2);border:1px solid var(--b1);border-radius:11px;padding:16px 18px;margin-bottom:13px}
+.cc-t{font-family:var(--fw);font-size:11px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.cc-sub{font-size:10px;color:var(--t3);margin-bottom:12px}
+.cc-wrap{position:relative;height:185px}
+
+/* Progress bars */
+.prg-item{margin-bottom:9px}
+.prg-hd{display:flex;justify-content:space-between;margin-bottom:3px}
+.prg-n{font-size:10px;color:var(--t2)}
+.prg-v{font-family:var(--fd);font-size:10px;color:var(--t1)}
+.prg-bg{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.prg-fill{height:100%;border-radius:3px;width:0;transition:width .9s cubic-bezier(.25,.46,.45,.94)}
+
+/* Info block */
+.info-blk{background:var(--bg2);border:1px solid var(--b1);border-left:3px solid var(--cyan);border-radius:8px;padding:13px 15px;margin-bottom:11px}
+.ib-t{font-family:var(--fw);font-size:11px;font-weight:700;color:var(--t1);margin-bottom:6px}
+.ib-p{font-size:11px;color:var(--t2);line-height:1.7}
+
+/* Stat row */
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:13px}
+.stat-card{background:var(--bg2);border:1px solid var(--b1);border-radius:9px;padding:12px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ac,var(--green));transform:scaleX(0);transform-origin:left;transition:transform .6s ease}
+.stat-card.loaded::after{transform:scaleX(1)}
+.sc-lbl{font-family:var(--fd);font-size:8.5px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+.sc-val{font-family:var(--fw);font-size:22px;font-weight:800;color:var(--t1);line-height:1}
+.sc-unit{font-family:var(--fd);font-size:10px;color:var(--t2);margin-top:3px}
+.sc-chg{font-family:var(--fd);font-size:9px;margin-top:4px}
+.sc-chg.up{color:var(--green)}.sc-chg.dn{color:var(--red)}
+
+/* ====================================================
+   RIGHT PANEL — CONTROLS
+==================================================== */
+.rp-hd{padding:18px 16px 12px;border-bottom:1px solid var(--b1)}
+.rp-hd h2{font-family:var(--fw);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--t3)}
+.ctrl-sec{padding:14px 16px;border-bottom:1px solid var(--b1)}
+.ctrl-lbl{font-family:var(--fd);font-size:9px;color:var(--t3);letter-spacing:.14em;text-transform:uppercase;margin-bottom:9px}
+.yr-big{font-family:var(--fw);font-size:30px;font-weight:800;color:var(--t1);margin-bottom:7px}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:3px;background:var(--bg4);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--green);cursor:pointer;box-shadow:0 0 8px var(--green);transition:transform .2s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.35)}
+.sl-lbls{display:flex;justify-content:space-between;margin-top:5px}
+.sl-lb{font-family:var(--fd);font-size:8px;color:var(--t3)}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.btn-grid.cols3{grid-template-columns:1fr 1fr 1fr}
+.tgl-btn{padding:7px 8px;border:1px solid var(--b2);border-radius:6px;color:var(--t3);font-family:var(--fd);font-size:9px;cursor:pointer;transition:all .18s;text-align:center}
+.tgl-btn:hover{border-color:var(--b3);color:var(--t1);background:var(--bg3)}
+.tgl-btn.on{border-color:var(--green);color:var(--green);background:var(--green-d)}
+.tgl-btn.cyan.on{border-color:var(--cyan);color:var(--cyan);background:var(--cyan-d)}
+/* Quick stats digest */
+.dig-item{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--b1)}
+.dig-n{font-size:10px;color:var(--t3)}
+.dig-v{font-family:var(--fd);font-size:10px;color:var(--t1)}
+
+/* ====================================================
+   TOOLTIP
+==================================================== */
+#tip{position:fixed;background:rgba(7,15,28,.95);backdrop-filter:blur(16px);border:1px solid var(--b2);border-radius:9px;padding:10px 12px;z-index:300;display:none;min-width:145px;pointer-events:none}
+#tip.show{display:block}
+.tip-z{font-family:var(--fw);font-size:11px;font-weight:700;color:var(--t1);margin-bottom:5px}
+.tip-row{display:flex;justify-content:space-between;gap:10px;margin-bottom:2px}
+.tip-k{font-size:9px;color:var(--t3)}.tip-v{font-family:var(--fd);font-size:9px;color:var(--t1)}
+.tip-detail{margin-top:5px;font-size:9px;color:var(--t3);border-top:1px solid var(--b1);padding-top:5px;line-height:1.5}
+
+/* ====================================================
+   PULSE ANIMATION (zone highlight)
+==================================================== */
+@keyframes pulse{0%,100%{filter:brightness(1.2)}50%{filter:brightness(1.6) drop-shadow(0 0 18px rgba(0,255,135,.4))}}
+.pulsing{animation:pulse 2.2s ease-in-out infinite}
+@keyframes glowpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4) saturate(1.5)}}
+.glowing{animation:glowpulse 1.8s ease-in-out infinite}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
+<header id="hdr">
+  <div class="brand">
+    <div class="brand-ico">🇳🇬</div>
+    <div>
+      <div class="brand-name">NAIJA INTEL</div>
+      <div class="brand-sub">Nigeria Intelligence Platform · v0.1</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div style="display:flex;align-items:center;gap:5px;font-family:var(--fd);font-size:9px;color:var(--t3)">
+      <div class="live-dot"></div>LIVE
+    </div>
+    <div class="chip" id="yr-chip">2024</div>
+    <div class="chip on" id="sel-chip">— Select Data —</div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════ SHELL ═══════════════════════════ -->
+<div id="shell">
+
+<!-- ══════════ LEFT PANEL ══════════ -->
+<aside id="lp">
+  <div class="lp-hd"><h2>Data Categories</h2></div>
+  <div id="cats"></div><!-- injected by JS -->
+  <div id="lp-footer" style="padding:14px 16px 20px;border-top:1px solid var(--b1)">
+    <div class="ctrl-lbl">Nigeria at a Glance</div>
+    <div class="lp-stat"><span class="lp-sn">Largest nation in Africa</span></div>
+    <div class="lp-stat"><span class="lp-sn">Population</span><span class="lp-sv" style="color:var(--cyan)">~220M</span></div>
+    <div class="lp-stat"><span class="lp-sn">Geopolitical zones</span><span class="lp-sv">6</span></div>
+    <div class="lp-stat"><span class="lp-sn">States + FCT</span><span class="lp-sv">37</span></div>
+    <div class="lp-stat"><span class="lp-sn">GDP nominal</span><span class="lp-sv">$473B</span></div>
+    <div class="lp-stat"><span class="lp-sn">Land area</span><span class="lp-sv">923,769 km²</span></div>
+    <div style="margin-top:12px;font-size:9px;color:var(--t3)">v0.1 · Simplified zone map<br>v0.2 → State-level detail</div>
+  </div>
+</aside>
+
+<!-- ══════════ CENTER PANEL ══════════ -->
+<main id="cp">
+
+  <!-- MAP AREA -->
+  <div id="map-wrap">
+    <div class="map-top">
+      <div class="map-title-block">
+        <h1>NIGERIA</h1>
+        <div class="map-meta-line">Federal Republic · 923,769 km² · 36 States + FCT · Est. 1960</div>
+      </div>
+      <div class="map-chips">
+        <span class="chip" id="zone-chip">6 Zones Active</span>
+        <span class="chip on" id="mode-chip">OVERVIEW</span>
+      </div>
+    </div>
+
+    <!-- 3D MAP -->
+    <div class="persp-wrap">
+      <div class="tilt-box">
+        <div class="map-srf" id="msrf">
+          <div class="mgrid"></div>
+          <div class="corner c-tl"></div><div class="corner c-tr"></div>
+          <div class="corner c-bl"></div><div class="corner c-br"></div>
+          <div class="scan"></div>
+          <canvas id="rainc"></canvas>
+
+          <svg id="nsvg" viewBox="0 0 470 540" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <filter id="sglow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+
+            <!-- Subtle outline shadow base -->
+            <path fill="rgba(0,40,80,.18)" d="M 14,240 L 14,165 L 18,108 L 28,68 L 42,42 L 62,20 L 85,7 L 112,1 L 142,0 L 172,0 L 202,4 L 228,10 L 265,12 L 298,16 L 330,22 L 360,30 L 390,44 L 412,64 L 430,90 L 444,122 L 452,155 L 455,195 L 450,230 L 438,265 L 418,292 L 395,312 L 365,322 L 338,315 L 308,300 L 282,275 L 262,250 L 252,222 L 248,190 L 246,142 L 250,92 L 248,44 L 228,10 L 202,4 L 172,0 L 142,0 L 112,1 L 85,7 L 62,20 L 42,42 L 28,68 L 18,108 L 14,165 L 14,240 L 14,324 L 25,344 L 56,350 L 88,347 L 120,350 L 150,362 L 140,396 L 126,434 L 108,466 L 88,488 L 65,494 L 44,492 L 30,486 L 18,476 L 12,458 L 10,428 L 11,386 L 12,350 L 14,324 Z"/>
+
+            <!-- ── ZONE PATHS ── ordered so SE renders on top of SS -->
+
+            <!-- NORTH WEST -->
+            <path id="z-NW" class="zone" data-z="NW" data-n="North West"
+              fill="#18304e"
+              d="M 14,240 L 14,165 L 18,108 L 28,68 L 42,42 L 62,20 L 85,7 L 112,1 L 142,0 L 172,0 L 202,4 L 228,10 L 248,44 L 250,92 L 246,142 L 232,180 L 210,208 L 175,220 L 135,224 L 95,220 L 58,230 L 25,242 Z"/>
+
+            <!-- NORTH EAST -->
+            <path id="z-NE" class="zone" data-z="NE" data-n="North East"
+              fill="#152a46"
+              d="M 228,10 L 265,12 L 298,16 L 330,22 L 360,30 L 390,44 L 412,64 L 430,90 L 444,122 L 452,155 L 455,195 L 450,230 L 438,265 L 418,292 L 395,312 L 365,322 L 338,315 L 308,300 L 282,275 L 262,250 L 252,222 L 248,190 L 246,142 L 250,92 L 248,44 Z"/>
+
+            <!-- NORTH CENTRAL -->
+            <path id="z-NC" class="zone" data-z="NC" data-n="North Central"
+              fill="#102038"
+              d="M 14,242 L 25,242 L 58,230 L 95,220 L 135,224 L 175,220 L 210,208 L 232,180 L 248,190 L 252,222 L 262,250 L 282,275 L 308,300 L 338,315 L 365,322 L 395,312 L 418,292 L 438,265 L 445,300 L 432,338 L 405,356 L 370,364 L 338,358 L 305,354 L 272,360 L 248,370 L 222,358 L 198,368 L 172,375 L 150,362 L 120,350 L 88,347 L 56,350 L 25,344 L 14,324 Z"/>
+
+            <!-- SOUTH WEST -->
+            <path id="z-SW" class="zone" data-z="SW" data-n="South West"
+              fill="#0e1c32"
+              d="M 14,324 L 25,344 L 56,350 L 88,347 L 120,350 L 150,362 L 140,396 L 126,434 L 108,466 L 88,488 L 65,494 L 44,492 L 30,486 L 18,476 L 12,458 L 10,428 L 11,386 L 12,350 Z"/>
+
+            <!-- SOUTH SOUTH (renders behind SE) -->
+            <path id="z-SS" class="zone" data-z="SS" data-n="South South"
+              fill="#0a1a2e"
+              d="M 150,362 L 172,375 L 198,368 L 222,358 L 248,370 L 272,360 L 305,354 L 338,358 L 370,364 L 405,356 L 432,338 L 445,300 L 452,338 L 448,372 L 436,402 L 418,432 L 396,458 L 370,480 L 340,500 L 308,512 L 272,520 L 235,522 L 198,518 L 163,512 L 128,502 L 100,490 L 88,488 L 108,466 L 126,434 L 140,396 L 150,362 Z"/>
+
+            <!-- SOUTH EAST (on top of SS) -->
+            <path id="z-SE" class="zone" data-z="SE" data-n="South East"
+              fill="#0c1930"
+              d="M 222,358 L 248,370 L 272,360 L 305,354 L 338,358 L 370,364 L 380,388 L 366,414 L 345,434 L 318,446 L 290,450 L 264,444 L 246,430 L 232,414 L 218,397 L 215,374 Z"/>
+
+            <!-- ── ZONE LABELS ── -->
+            <text class="zlbl" x="130" y="112">N·WEST</text>
+            <text class="zlbl2" x="130" y="124">Sokoto · Kano · Kaduna</text>
+
+            <text class="zlbl" x="352" y="168">N·EAST</text>
+            <text class="zlbl2" x="352" y="180">Borno · Bauchi · Adamawa</text>
+
+            <text class="zlbl" x="238" y="288">N·CENTRAL</text>
+            <text class="zlbl2" x="238" y="300">Niger · Plateau · Benue</text>
+
+            <text class="zlbl" x="70" y="418">S·WEST</text>
+            <text class="zlbl2" x="70" y="430">Lagos · Oyo · Ondo</text>
+
+            <text class="zlbl" x="292" y="404">S·EAST</text>
+            <text class="zlbl2" x="292" y="416">Enugu · Anambra · Imo</text>
+
+            <text class="zlbl" x="265" y="470">S·SOUTH</text>
+            <text class="zlbl2" x="265" y="482">Delta · Rivers · Cross River</text>
+
+            <!-- Grid reference lines (subtle) -->
+            <line x1="0" y1="242" x2="470" y2="242" stroke="rgba(0,200,255,.035)" stroke-width="1" stroke-dasharray="5,10"/>
+            <line x1="0" y1="362" x2="470" y2="362" stroke="rgba(0,200,255,.035)" stroke-width="1" stroke-dasharray="5,10"/>
+            <line x1="235" y1="0" x2="235" y2="540" stroke="rgba(0,200,255,.035)" stroke-width="1" stroke-dasharray="5,10"/>
+
+            <!-- Abuja -->
+            <circle cx="202" cy="290" r="3.5" fill="var(--gold)" opacity=".85" filter="url(#glow)"/>
+            <circle cx="202" cy="290" r="7" fill="none" stroke="var(--gold)" stroke-width=".7" opacity=".35"/>
+            <text x="212" y="293" font-size="7" fill="rgba(255,190,56,.75)" font-family="'JetBrains Mono'">Abuja ★</text>
+
+            <!-- Lagos -->
+            <circle cx="22" cy="448" r="3" fill="var(--cyan)" opacity=".8" filter="url(#glow)"/>
+            <circle cx="22" cy="448" r="6.5" fill="none" stroke="var(--cyan)" stroke-width=".7" opacity=".3"/>
+            <text x="30" y="452" font-size="7" fill="rgba(0,200,255,.7)" font-family="'JetBrains Mono'">Lagos</text>
+
+            <!-- Kano -->
+            <circle cx="232" cy="148" r="2.5" fill="rgba(255,255,255,.4)" opacity=".7"/>
+            <text x="238" y="151" font-size="6.5" fill="rgba(255,255,255,.35)" font-family="'JetBrains Mono'">Kano</text>
+
+            <!-- Port Harcourt -->
+            <circle cx="188" cy="488" r="2.5" fill="rgba(0,200,255,.5)" opacity=".7"/>
+            <text x="155" y="502" font-size="6" fill="rgba(0,200,255,.4)" font-family="'JetBrains Mono'">Pt Harcourt</text>
+          </svg>
+
+          <!-- Legend -->
+          <div id="legend">
+            <div class="leg-t" id="leg-title">Legend</div>
+            <div id="leg-items"></div>
+          </div>
+        </div><!-- /map-srf -->
+      </div><!-- /tilt-box -->
+    </div><!-- /persp-wrap -->
+  </div><!-- /map-wrap -->
+
+  <!-- DATA BANNER -->
+  <div id="banner"><span class="bn-ico" id="bn-ico">📊</span><span class="bn-txt" id="bn-txt">Select a category from the left panel to begin</span><span class="bn-badge">LIVE</span></div>
+
+  <!-- DATA SECTION -->
+  <div id="data-sec">
+    <div id="welcome">
+      <h3>Select a Data Category</h3>
+      <p>Use the left panel to explore Nigeria's geography,<br>demographics, economy, agriculture and infrastructure</p>
+      <div class="flag-bar"></div>
+    </div>
+    <div id="data-view">
+      <div id="data-content"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══════════ RIGHT PANEL ══════════ -->
+<aside id="rp">
+  <div class="rp-hd"><h2>Controls & Filters</h2></div>
+
+  <!-- Year -->
+  <div class="ctrl-sec">
+    <div class="ctrl-lbl">Reference Year</div>
+    <div class="yr-big" id="yr-disp">2024</div>
+    <input type="range" id="yr-sl" min="2015" max="2024" value="2024" step="1">
+    <div class="sl-lbls"><span class="sl-lb">2015</span><span class="sl-lb">2024</span></div>
+  </div>
+
+  <!-- Zone Focus -->
+  <div class="ctrl-sec">
+    <div class="ctrl-lbl">Zone Focus</div>
+    <div class="btn-grid">
+      <button class="tgl-btn on" data-z="ALL" onclick="focusZone(this)">All Zones</button>
+      <button class="tgl-btn" data-z="NW" onclick="focusZone(this)">N-West</button>
+      <button class="tgl-btn" data-z="NE" onclick="focusZone(this)">N-East</button>
+      <button class="tgl-btn" data-z="NC" onclick="focusZone(this)">N-Central</button>
+      <button class="tgl-btn" data-z="SW" onclick="focusZone(this)">S-West</button>
+      <button class="tgl-btn" data-z="SS" onclick="focusZone(this)">S-South</button>
+      <button class="tgl-btn" data-z="SE" onclick="focusZone(this)">S-East</button>
+    </div>
+  </div>
+
+  <!-- Display Mode -->
+  <div class="ctrl-sec">
+    <div class="ctrl-lbl">Display Mode</div>
+    <div class="btn-grid cols3">
+      <button class="tgl-btn cyan on" onclick="setMode('both',this)">Map+Data</button>
+      <button class="tgl-btn cyan" onclick="setMode('map',this)">Map</button>
+      <button class="tgl-btn cyan" onclick="setMode('data',this)">Data</button>
+    </div>
+  </div>
+
+  <!-- Map Style -->
+  <div class="ctrl-sec">
+    <div class="ctrl-lbl">Map Style</div>
+    <div class="btn-grid">
+      <button class="tgl-btn on" id="sty-data" onclick="setStyle('data',this)">Data View</button>
+      <button class="tgl-btn" id="sty-terrain" onclick="setStyle('terrain',this)">Terrain</button>
+      <button class="tgl-btn" id="sty-political" onclick="setStyle('political',this)">Political</button>
+      <button class="tgl-btn" id="sty-night" onclick="setStyle('night',this)">Night</button>
+    </div>
+  </div>
+
+  <!-- Quick Reference -->
+  <div class="ctrl-sec">
+    <div class="ctrl-lbl">Quick Reference</div>
+    <div class="dig-item"><span class="dig-n">Capital</span><span class="dig-v" style="color:var(--gold)">Abuja</span></div>
+    <div class="dig-item"><span class="dig-n">Largest City</span><span class="dig-v">Lagos (~16M)</span></div>
+    <div class="dig-item"><span class="dig-n">Population</span><span class="dig-v" style="color:var(--cyan)">~220M</span></div>
+    <div class="dig-item"><span class="dig-n">GDP</span><span class="dig-v">$473B</span></div>
+    <div class="dig-item"><span class="dig-n">Currency</span><span class="dig-v">₦ Naira</span></div>
+    <div class="dig-item"><span class="dig-n">Independence</span><span class="dig-v">Oct 1, 1960</span></div>
+    <div class="dig-item"><span class="dig-n">Constitution</span><span class="dig-v">1999</span></div>
+    <div class="dig-item"><span class="dig-n">Coastline</span><span class="dig-v">853 km</span></div>
+    <div class="dig-item"><span class="dig-n">Time Zone</span><span class="dig-v">WAT (UTC+1)</span></div>
+    <div class="dig-item"><span class="dig-n">Dialing Code</span><span class="dig-v">+234</span></div>
+  </div>
+
+  <div style="padding:10px 16px 22px">
+    <div class="flag-bar" style="max-width:100%;margin:0 0 12px"></div>
+    <div style="font-size:9.5px;color:var(--t3);line-height:1.8">
+      <strong style="color:var(--t2)">v0.1 Features</strong><br>
+      ✔ 6-Zone interactive map<br>
+      ✔ Geography · Climate · Rainfall<br>
+      ✔ Demographics · Economy<br>
+      ✔ Agriculture · Infrastructure<br>
+      ✦ v0.2 → 36-state map detail<br>
+      ✦ v0.3 → Predictive engine
+    </div>
+  </div>
+</aside>
+
+</div><!-- /shell -->
+
+<!-- TOOLTIP -->
+<div id="tip">
+  <div class="tip-z" id="tip-z">—</div>
+  <div id="tip-body"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     CHART.JS + CORE SCRIPT
+════════════════════════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+/* ──────────────────────────────────────────────────
+   ZONES META
+────────────────────────────────────────────────── */
+const ZONES = {
+  NW:{name:'North West',states:['Sokoto','Kebbi','Zamfara','Katsina','Kano','Kaduna'],pop:49.2},
+  NE:{name:'North East',states:['Yobe','Borno','Gombe','Bauchi','Adamawa','Taraba'],pop:23.5},
+  NC:{name:'North Central',states:['Niger','Kwara','Kogi','FCT','Nasarawa','Plateau','Benue'],pop:30.8},
+  SW:{name:'South West',states:['Lagos','Ogun','Oyo','Osun','Ondo','Ekiti'],pop:45.2},
+  SS:{name:'South South',states:['Delta','Edo','Bayelsa','Rivers','Akwa Ibom','Cross River'],pop:26.0},
+  SE:{name:'South East',states:['Enugu','Anambra','Imo','Abia','Ebonyi'],pop:22.8}
+};
+
+/* ──────────────────────────────────────────────────
+   DATA LIBRARY
+────────────────────────────────────────────────── */
+const DATA = {
+  geography:{
+    temperature:{
+      title:'Average Temperature',unit:'°C',icon:'🌡️',
+      desc:'Annual average temperatures across Nigeria. The north–south gradient is driven by latitude and the Sahara Desert influence.',
+      zones:{
+        NW:{v:30.5,lbl:'30.5°C',color:'#c44012',detail:'Harmattan winds in dry season; sub-Saharan dry heat'},
+        NE:{v:32.0,lbl:'32.0°C',color:'#d43808',detail:'Hottest zone; extremes near Lake Chad basin reach 44°C'},
+        NC:{v:27.8,lbl:'27.8°C',color:'#b07828',detail:'Jos Plateau moderates temperatures; Guinea savanna climate'},
+        SW:{v:27.0,lbl:'27.0°C',color:'#2d8a5a',detail:'Atlantic breeze effect; tropical coastal-influenced climate'},
+        SS:{v:26.8,lbl:'26.8°C',color:'#1a7a65',detail:'High humidity; equatorial moisture from Niger Delta'},
+        SE:{v:26.5,lbl:'26.5°C',color:'#258a48',detail:'Forest canopy moderates heat; inland tropical climate'}
+      },
+      legend:[
+        {color:'#d43808',label:'> 31°C — Very Hot'},
+        {color:'#c44012',label:'29–31°C — Hot'},
+        {color:'#b07828',label:'27–29°C — Warm'},
+        {color:'#258a48',label:'< 27°C — Moderate'}
+      ],
+      info:'Nigeria has a dramatic north-to-south temperature gradient. The North East records the highest temperatures nationally — maximums of 44°C are recorded in Maiduguri. The harmattan, a dry dusty wind from the Sahara, blows October–March across the north, bringing cooler but arid conditions. Southern states benefit from Atlantic moisture and dense vegetation that cool average temperatures. The Jos Plateau (NC) at ~1,200m elevation provides notably cooler conditions year-round.',
+      chartData:{
+        type:'line',labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets:[
+          {label:'North East',data:[26,30,35,38,38,34,31,30,31,32,30,27],color:'#d43808'},
+          {label:'North West',data:[24,27,33,37,36,33,30,29,30,30,28,24],color:'#c44012'},
+          {label:'North Central',data:[23,26,30,33,32,28,26,25,26,27,25,22],color:'#b07828'},
+          {label:'South West',data:[27,28,29,28,27,26,25,25,26,27,28,27],color:'#2d8a5a'},
+          {label:'South South',data:[27,28,29,28,27,25,24,24,25,27,28,27],color:'#1a7a65'}
+        ]
+      },
+      stats:[
+        {lbl:'National Avg',val:'28.2',unit:'°C',ac:'#b07828'},
+        {lbl:'Highest (NE)',val:'32.0',unit:'°C avg',ac:'#d43808'},
+        {lbl:'Lowest (SE)',val:'26.5',unit:'°C avg',ac:'#258a48'},
+        {lbl:'Extreme Max',val:'44°C',unit:'Maiduguri',ac:'#ff4050'}
+      ]
+    },
+    rainfall:{
+      title:'Annual Rainfall',unit:'mm',icon:'🌧️',
+      desc:'Precipitation decreases dramatically from south (>2500mm) to north (<500mm). Nigeria\'s rainfall shapes agriculture, ecology and livelihoods.',
+      zones:{
+        NW:{v:650,lbl:'650 mm',color:'#6a9e3a',detail:'Semi-arid Sahel; erratic, short rainy season (Jun–Sep)'},
+        NE:{v:450,lbl:'450 mm',color:'#8ab828',detail:'Lowest rainfall nationally; drought-prone far NE (Borno ~300mm)'},
+        NC:{v:1200,lbl:'1,200 mm',color:'#2d8a3a',detail:'Transition zone; two rainy seasons; Guinea savanna'},
+        SW:{v:1600,lbl:'1,600 mm',color:'#1a7a2a',detail:'High rainfall; two rainy seasons; cocoa belt supported'},
+        SS:{v:2500,lbl:'2,500 mm',color:'#0a6a3a',detail:'Highest in Nigeria; Niger Delta wetlands; 9–10 rainy months'},
+        SE:{v:2000,lbl:'2,000 mm',color:'#0e7a2a',detail:'Heavy seasonal rains; tropical rainforest well supported'}
+      },
+      legend:[
+        {color:'#0a6a3a',label:'> 2000 mm — Tropical High'},
+        {color:'#1a7a2a',label:'1500–2000 mm — High'},
+        {color:'#2d8a3a',label:'1000–1500 mm — Moderate'},
+        {color:'#6a9e3a',label:'500–1000 mm — Low'},
+        {color:'#8ab828',label:'< 500 mm — Very Low'}
+      ],
+      rain:true,
+      info:'Rainfall in Nigeria follows a pronounced south-to-north gradient corresponding to the movement of the Inter-Tropical Convergence Zone (ITCZ). The Niger Delta and coastal South South receive over 2,500mm annually, making it one of West Africa\'s wettest regions. Moving north, rainfall decreases sharply — parts of Borno and Yobe states receive under 300mm. The country has two seasons: wet (approximately May–October) and dry (November–April), though this pattern shortens significantly in the far north.',
+      chartData:{
+        type:'bar',labels:['N.East','N.West','N.Central','S.West','S.East','S.South'],
+        data:[450,650,1200,1600,2000,2500],color:'#00c8ff'
+      },
+      stats:[
+        {lbl:'Highest Zone',val:'2,500',unit:'mm/yr (SS)',ac:'#0a6a3a'},
+        {lbl:'Lowest Zone',val:'450',unit:'mm/yr (NE)',ac:'#ff4050'},
+        {lbl:'National Avg',val:'1,150',unit:'mm/yr',ac:'#2d8a3a'},
+        {lbl:'Rainy Months',val:'4–10',unit:'N to S',ac:'#00c8ff'}
+      ]
+    },
+    climateZones:{
+      title:'Ecological Zones',unit:'Biome',icon:'🌿',
+      desc:'Nigeria spans five distinct ecological zones from Sahel in the far north to coastal mangroves in the south.',
+      zones:{
+        NW:{v:'Sahel/Sudan',lbl:'Sudan Savanna',color:'#c8922a',detail:'Dry savanna, sparse trees, sandy soil; desertification threat'},
+        NE:{v:'Sahel',lbl:'Sahel Semi-Arid',color:'#c46818',detail:'Semi-desert edges; Lake Chad basin critically shrinking'},
+        NC:{v:'Guinea Savanna',lbl:'Guinea Savanna',color:'#7a9a3a',detail:'Mixed woodland-grassland; Nigeria\'s most extensive zone'},
+        SW:{v:'Derived Savanna',lbl:'Derived Savanna',color:'#2a8a4a',detail:'Farmland-replaced forest; oil palm and cocoa belt'},
+        SS:{v:'Mangrove/Forest',lbl:'Mangrove Forest',color:'#0a6a4a',detail:'Coastal mangrove, freshwater swamp, delta wetlands'},
+        SE:{v:'Rainforest',lbl:'Tropical Rainforest',color:'#1a7a3a',detail:'High biodiversity; original forest largely cleared for farming'}
+      },
+      legend:[
+        {color:'#c46818',label:'Sahel (< 500mm rainfall)'},
+        {color:'#c8922a',label:'Sudan Savanna'},
+        {color:'#7a9a3a',label:'Guinea Savanna'},
+        {color:'#2a8a4a',label:'Derived Savanna'},
+        {color:'#1a7a3a',label:'Tropical Rainforest'},
+        {color:'#0a6a4a',label:'Mangrove / Coastal'}
+      ],
+      info:'Nigeria\'s ecological zones broadly mirror its climate. The Guinea Savanna covers the largest land area (~30%). Nigeria has lost over 96% of its original tropical forests to agriculture, logging and urbanization. The Lake Chad Basin in the Northeast has seen the lake shrink by ~90% since the 1960s due to climate change and irrigation — a humanitarian and ecological crisis. Desertification advances approximately 0.6km/year southward in the northern states.'
+    }
+  },
+  demographics:{
+    population:{
+      title:'Population Distribution',unit:'Million',icon:'👥',
+      desc:'Nigeria is Africa\'s most populous nation at ~220 million (2024). Population growth of ~2.5%/year creates both challenge and opportunity.',
+      zones:{
+        NW:{v:49.2,lbl:'49.2M',color:'#5a42aa',detail:'Largest zone population; dense rural areas; high fertility rate'},
+        NE:{v:23.5,lbl:'23.5M',color:'#3a389a',detail:'Historically affected by conflict (Boko Haram 2009–present)'},
+        NC:{v:30.8,lbl:'30.8M',color:'#4a5298',detail:'Includes FCT Abuja; fastest growing urban center in Africa'},
+        SW:{v:45.2,lbl:'45.2M',color:'#6a389a',detail:'Lagos: Africa\'s largest city (~16M metro area)'},
+        SS:{v:26.0,lbl:'26.0M',color:'#7a3278',detail:'Oil-producing zone; relatively high urban concentration'},
+        SE:{v:22.8,lbl:'22.8M',color:'#8a2862',detail:'Highest population density per km²; strong diaspora globally'}
+      },
+      legend:[
+        {color:'#5a42aa',label:'> 40M population'},
+        {color:'#4a5298',label:'25–40M population'},
+        {color:'#3a389a',label:'< 25M population'}
+      ],
+      info:'Nigeria is the most populous country in Africa and the 7th most populous globally, projected to reach 400 million by 2050 — which would make it the 3rd most populous country on Earth. The North West zone alone has more people than many African countries. Nigeria\'s median age is ~18 years, one of the youngest populations globally. This demographic structure creates significant demand for education, healthcare, housing and employment. Over 54% of Nigerians now live in urban areas.',
+      chartData:{
+        type:'doughnut',
+        labels:['N.West (49.2M)','S.West (45.2M)','N.Central (30.8M)','S.South (26.0M)','N.East (23.5M)','S.East (22.8M)'],
+        data:[49.2,45.2,30.8,26.0,23.5,22.8],
+        colors:['#5a42aa','#6a389a','#4a5298','#7a3278','#3a389a','#8a2862']
+      },
+      stats:[
+        {lbl:'Total Population',val:'~220',unit:'Million (2024)',ac:'#5a42aa'},
+        {lbl:'Growth Rate',val:'2.5',unit:'% per year',ac:'#00ff87'},
+        {lbl:'Median Age',val:'18.1',unit:'years',ac:'#00c8ff'},
+        {lbl:'Urban Share',val:'54',unit:'% urban',ac:'#ffbe38'}
+      ]
+    },
+    ethnicity:{
+      title:'Ethnic Composition',unit:'Groups',icon:'🤝',
+      desc:'Nigeria has over 250 ethnic groups. The three largest — Hausa-Fulani, Yoruba, Igbo — account for ~60% of the population.',
+      zones:{
+        NW:{v:'Hausa/Fulani',lbl:'Hausa-Fulani',color:'#5a42aa',detail:'Predominantly Muslim; dominant language: Hausa (lingua franca in north)'},
+        NE:{v:'Kanuri/Fulani',lbl:'Kanuri/Fulani',color:'#3a389a',detail:'Kanuri (Borno state dominant); Fulani herders across zone'},
+        NC:{v:'Mixed/Middle Belt',lbl:'200+ Groups',color:'#4a5298',detail:'Nigeria\'s most ethnically diverse zone; Tiv, Nupe, Idoma and many others'},
+        SW:{v:'Yoruba',lbl:'Yoruba (~20%)',color:'#6a389a',detail:'Predominantly Yoruba; Christian and Muslim roughly equal split'},
+        SS:{v:'Ijaw/Efik/Edo',lbl:'Ijaw/Efik/Edo',color:'#7a3278',detail:'Ijaw (3rd largest group), Urhobo, Edo, Efik, Ibibio, Ogoni'},
+        SE:{v:'Igbo',lbl:'Igbo (~18%)',color:'#8a2862',detail:'Predominantly Igbo; strong cultural identity; major global diaspora'}
+      },
+      info:'Nigeria\'s ethnic diversity is one of its defining characteristics and its greatest complexity. Beyond the "Big Three" groups, over 250 languages and ethnic identities exist — from the Tiv and Nupe of the Middle Belt, to the Kanuri of Borno, the Ijaw of the Niger Delta, and the Efik of Cross River. This diversity has historically created tensions but also tremendous cultural richness. Nigeria\'s constitution mandates federal character — balanced representation of all groups in government.'
+    }
+  },
+  economy:{
+    gdp:{
+      title:'GDP by Zone',unit:'$Billion',icon:'💰',
+      desc:'Nigeria is Africa\'s largest economy. Lagos alone contributes ~35% of national GDP. Oil remains the backbone of government revenue.',
+      zones:{
+        NW:{v:55,lbl:'~$55B',color:'#3a7a4a',detail:'Agriculture, livestock, leather; manufacturing growing in Kano'},
+        NE:{v:28,lbl:'~$28B',color:'#2a6a3a',detail:'Lowest economic output; security challenges have impacted growth'},
+        NC:{v:72,lbl:'~$72B',color:'#4a8a4a',detail:'Government/public sector dominant; solid minerals; growing Abuja services'},
+        SW:{v:168,lbl:'~$168B',color:'#5a9a4a',detail:'Lagos financial capital; banking, tech, trade, Nollywood, maritime'},
+        SS:{v:108,lbl:'~$108B',color:'#2a7a3a',detail:'Oil & gas primary driver; Port Harcourt, Warri, Calabar ports'},
+        SE:{v:42,lbl:'~$42B',color:'#3a8a2a',detail:'Onitsha (Nigeria\'s busiest market), Aba manufacturing, growing tech'}
+      },
+      legend:[
+        {color:'#5a9a4a',label:'> $100B GDP'},
+        {color:'#4a8a4a',label:'$50–100B GDP'},
+        {color:'#2a6a3a',label:'< $50B GDP'}
+      ],
+      info:'Nigeria\'s $473 billion nominal GDP (2024) makes it the largest in Africa. However, GDP per capita is ~$2,150 — reflecting stark inequality. The South West, particularly Lagos, generates the most economic activity. The South South, despite producing most of Nigeria\'s oil, has high poverty rates due to revenue sharing structures and environmental degradation from oil spills. Oil and gas account for ~80% of government revenue and ~90% of export earnings, making fiscal health highly vulnerable to global oil price swings.',
+      chartData:{
+        type:'bar',labels:['Services 52%','Agriculture 25%','Industry 23%'],
+        data:[52,25,23],color:'#00ff87'
+      },
+      stats:[
+        {lbl:'GDP (Nominal)',val:'$473',unit:'Billion USD',ac:'#00ff87'},
+        {lbl:'GDP per Capita',val:'$2,150',unit:'USD (2024)',ac:'#ffbe38'},
+        {lbl:'GDP Growth',val:'3.2',unit:'% (2024 est.)',ac:'#00ff87'},
+        {lbl:'Oil Revenue',val:'~80',unit:'% of govt rev.',ac:'#ffbe38'}
+      ]
+    },
+    inflation:{
+      title:'Inflation & Cost Pressure',unit:'% rate',icon:'📈',
+      desc:'Nigeria\'s inflation surged sharply in 2023–24 following the removal of fuel subsidies and naira devaluation by the new administration.',
+      zones:{
+        NW:{v:35,lbl:'35%',color:'#c44012',detail:'High food inflation; insecurity in some areas disrupting supply'},
+        NE:{v:38,lbl:'38%',color:'#d43808',detail:'Worst affected; conflict zones worsening local supply chains'},
+        NC:{v:32,lbl:'32%',color:'#b07828',detail:'Government sector employees somewhat insulated; rural hardship'},
+        SW:{v:30,lbl:'30%',color:'#8a8822',detail:'Lagos: wage adjustment partial; high transport cost impact'},
+        SS:{v:31,lbl:'31%',color:'#6a7a22',detail:'Fuel subsidy removal acutely felt in oil-producing communities'},
+        SE:{v:33,lbl:'33%',color:'#aa7a18',detail:'Trading economies sensitive to forex; import cost surge'}
+      },
+      info:'Nigeria\'s headline inflation reached ~33% in 2024, driven by three key factors: the removal of the fuel subsidy (June 2023) which tripled pump prices; the naira devaluation (June 2023) which saw the exchange rate jump from ~460 to over 1,500 to the dollar; and structural food supply challenges including insecurity in farming regions. The food inflation component exceeded 40% in early 2024. The Central Bank of Nigeria has raised rates aggressively to combat inflation.',
+      stats:[
+        {lbl:'Headline Inflation',val:'~33',unit:'% (2024)',ac:'#d43808'},
+        {lbl:'Food Inflation',val:'~40',unit:'% peak (2024)',ac:'#ff4050'},
+        {lbl:'Exchange Rate',val:'~1,500',unit:'NGN/USD',ac:'#ffbe38'},
+        {lbl:'Policy Rate',val:'26.25',unit:'% (CBN)',ac:'#00c8ff'}
+      ]
+    }
+  },
+  agriculture:{
+    yield:{
+      title:'Agricultural Output',unit:'M tonnes',icon:'🌾',
+      desc:'Nigeria is Africa\'s largest agricultural economy and the world\'s largest cassava producer. 35% of the workforce depends on agriculture.',
+      zones:{
+        NW:{v:28.5,lbl:'28.5 MT',color:'#8a7a22',detail:'Nigeria\'s food basket; millet, sorghum, groundnuts, onions, wheat'},
+        NE:{v:18.2,lbl:'18.2 MT',color:'#7a6818',detail:'Cotton, sorghum, maize; large arable land largely underutilized'},
+        NC:{v:22.4,lbl:'22.4 MT',color:'#6a8a22',detail:'Soybean, beniseed, yam, cassava; high diversity of crops'},
+        SW:{v:20.8,lbl:'20.8 MT',color:'#4a8a3a',detail:'Cocoa (2nd largest producer in Africa), cassava, yam, plantain'},
+        SS:{v:15.5,lbl:'15.5 MT',color:'#2a7a3a',detail:'Oil palm, rubber, cocoa, aquaculture; degraded land from oil'},
+        SE:{v:16.2,lbl:'16.2 MT',color:'#3a8a2a',detail:'Cassava, yam, palm oil; intensive farming on limited land'}
+      },
+      legend:[
+        {color:'#8a7a22',label:'> 25M tonnes output'},
+        {color:'#6a8a22',label:'15–25M tonnes output'},
+        {color:'#2a7a3a',label:'< 15M tonnes output'}
+      ],
+      info:'Nigeria\'s agriculture sector contributes ~25% of GDP and employs ~35% of the workforce. Nationally, Nigeria is the world\'s largest cassava producer (~60 million tonnes/year) and the world\'s largest yam producer (~45 million tonnes). Only ~40% of Nigeria\'s 38.97 million hectares of arable land is currently under cultivation — suggesting enormous untapped potential. Key challenges include: poor rural infrastructure, limited irrigation (only 1% of farmland is irrigated), post-harvest losses (~40%), insecurity in farming regions, and climate change effects.',
+      chartData:{
+        type:'bar',
+        labels:['Cassava','Yam','Sorghum','Millet','Maize','Rice','Groundnut','Cocoa'],
+        data:[60,45,12,10,8,7,3.2,0.35],color:'#ffbe38'
+      },
+      stats:[
+        {lbl:'Cassava (World #1)',val:'~60',unit:'M tonnes/yr',ac:'#8a7a22'},
+        {lbl:'Yam (World #1)',val:'~45',unit:'M tonnes/yr',ac:'#6a8a22'},
+        {lbl:'Arable Land',val:'38.97',unit:'M hectares',ac:'#00ff87'},
+        {lbl:'Agric. Share GDP',val:'~25',unit:'%',ac:'#ffbe38'}
+      ]
+    }
+  },
+  infrastructure:{
+    electricity:{
+      title:'Electricity Access',unit:'% pop.',icon:'⚡',
+      desc:'~60% of Nigerians have grid electricity. Nigeria generates only 4,000–5,000MW vs ~800MW needed minimum. Off-grid solar is growing fast.',
+      zones:{
+        NW:{v:52,lbl:'52%',color:'#d4a020',detail:'Large rural off-grid populations; solar penetration growing fast'},
+        NE:{v:44,lbl:'44%',color:'#c47010',detail:'Lowest access; conflict destroyed infrastructure in Borno/Adamawa'},
+        NC:{v:62,lbl:'62%',color:'#e0b428',detail:'Abuja ~95% access; rural Niger state lowers zone average'},
+        SW:{v:75,lbl:'75%',color:'#e8cc38',detail:'Lagos highest in Nigeria; EKEDC/IKEDC improving; frequent outages'},
+        SS:{v:68,lbl:'68%',color:'#d8bc28',detail:'Despite oil wealth, constant load-shedding; generators common'},
+        SE:{v:65,lbl:'65%',color:'#c8ac20',detail:'Dense settlements support grid; Enugu DisCo improving coverage'}
+      },
+      legend:[
+        {color:'#e8cc38',label:'> 70% — High Access'},
+        {color:'#d4a020',label:'50–70% — Moderate'},
+        {color:'#c47010',label:'< 50% — Low Access'}
+      ],
+      glow:true,
+      info:'Nigeria\'s electricity crisis is one of the most significant constraints on its development. Despite ~12,900MW installed capacity, actual generation is only 4,000–5,000MW due to gas supply failures, aging infrastructure, and transmission bottlenecks. The national grid serves ~215,000km of lines but losses exceed 40%. Businesses spend an estimated $22 billion annually on generator fuel. The off-grid solar market is booming — Nigeria is Africa\'s largest off-grid solar market, with over 2 million solar home systems deployed. Power sector privatization has shown mixed results since 2013.',
+      chartData:{
+        type:'bar',
+        labels:['S.West','S.South','S.East','N.Central','N.West','N.East'],
+        data:[75,68,65,62,52,44],color:'#ffbe38'
+      },
+      stats:[
+        {lbl:'National Access',val:'~60',unit:'% of pop.',ac:'#d4a020'},
+        {lbl:'Avg Generation',val:'4,500',unit:'MW (actual)',ac:'#ffbe38'},
+        {lbl:'Installed Cap.',val:'12,900',unit:'MW',ac:'#00ff87'},
+        {lbl:'Annual Loss',val:'$22B',unit:'generator cost',ac:'#ff4050'}
+      ]
+    },
+    internet:{
+      title:'Internet Penetration',unit:'%',icon:'📶',
+      desc:'Nigeria has ~55% internet penetration driven overwhelmingly by mobile data. Lagos is Africa\'s fastest growing tech ecosystem.',
+      zones:{
+        NW:{v:48,lbl:'48%',color:'#4a52aa',detail:'Mobile-first access; WhatsApp and Facebook primary platforms'},
+        NE:{v:38,lbl:'38%',color:'#3a428a',detail:'Connectivity disrupted in conflict-affected communities'},
+        NC:{v:58,lbl:'58%',color:'#5a62aa',detail:'Abuja government digitization driving uptake; growing fintech'},
+        SW:{v:72,lbl:'72%',color:'#6a52aa',detail:'Lagos: Africa\'s tech capital; fintech, e-commerce, media boom'},
+        SS:{v:62,lbl:'62%',color:'#5a4898',detail:'Port Harcourt growing tech hub; oil-sector digitization'},
+        SE:{v:60,lbl:'60%',color:'#5a6298',detail:'Onitsha and Enugu digital economy growing rapidly'}
+      },
+      legend:[
+        {color:'#6a52aa',label:'> 65% penetration'},
+        {color:'#5a62aa',label:'50–65% penetration'},
+        {color:'#3a428a',label:'< 50% penetration'}
+      ],
+      info:'Nigeria has over 220 million mobile subscribers (more than the population, due to multi-SIM use) and ~120 million internet users. The country has the largest tech startup ecosystem in Africa, with Lagos\'s "Yaba Valley" producing billion-dollar companies including Flutterwave, Paystack, Interswitch and Andela. Mobile money and fintech have expanded financial access rapidly — ~40 million Nigerians became bankable between 2020–2024. 5G rollout began in 2022 in Lagos and Abuja.',
+      stats:[
+        {lbl:'Internet Users',val:'~120',unit:'Million',ac:'#6a52aa'},
+        {lbl:'Mobile Subscribers',val:'220+',unit:'Million',ac:'#00c8ff'},
+        {lbl:'National Penetration',val:'~55',unit:'%',ac:'#00ff87'},
+        {lbl:'Fintech Valuation',val:'$5B+',unit:'ecosystem',ac:'#ffbe38'}
+      ]
+    },
+    healthcare:{
+      title:'Healthcare Access Index',unit:'score/100',icon:'🏥',
+      desc:'Composite healthcare access score covering facility availability, doctor-patient ratios, child mortality, and service quality.',
+      zones:{
+        NW:{v:42,lbl:'42/100',color:'#aa3852',detail:'Nigeria\'s weakest health outcomes; highest maternal & child mortality'},
+        NE:{v:35,lbl:'35/100',color:'#8a2842',detail:'Worst system; conflict destroyed many health facilities in Borno'},
+        NC:{v:58,lbl:'58/100',color:'#ba4858',detail:'National Hospital Abuja; improving NHIS coverage in Plateau'},
+        SW:{v:70,lbl:'70/100',color:'#ca5848',detail:'UCH Ibadan, LUTH Lagos; best healthcare system in Nigeria'},
+        SS:{v:62,lbl:'62/100',color:'#ba4848',detail:'UPTH Port Harcourt; oil-funded state health programs'},
+        SE:{v:65,lbl:'65/100',color:'#ba5848',detail:'Strong private sector; ESUT, NAUTH; medical tourism hub within Nigeria'}
+      },
+      info:'Nigeria faces a severe healthcare deficit. The country has fewer than 4 doctors per 10,000 people (WHO recommends 23). "Brain drain" — emigration of Nigerian-trained doctors, mainly to the UK, US and Canada — has reached crisis levels, with an estimated 9 out of 10 Nigerian medical graduates leaving within 5 years. Maternal mortality (estimated 512 per 100,000 live births) and infant mortality remain among the highest globally. The National Health Insurance Scheme (NHIS) covers less than 3% of the population, leaving most healthcare costs as out-of-pocket expenses.',
+      chartData:{
+        type:'bar',
+        labels:['S.West','S.East','S.South','N.Central','N.West','N.East'],
+        data:[70,65,62,58,42,35],color:'#aa3852'
+      },
+      stats:[
+        {lbl:'Doctors /10,000',val:'<4',unit:'(WHO rec: 23)',ac:'#ff4050'},
+        {lbl:'Best Zone (SW)',val:'70',unit:'/ 100 index',ac:'#00ff87'},
+        {lbl:'Worst Zone (NE)',val:'35',unit:'/ 100 index',ac:'#ff4050'},
+        {lbl:'NHIS Coverage',val:'<3',unit:'% of pop.',ac:'#ffbe38'}
+      ]
+    }
+  }
+};
+
+/* ──────────────────────────────────────────────────
+   CATEGORIES CONFIG
+────────────────────────────────────────────────── */
+const CATS = [
+  {id:'geography',ico:'🌍',lbl:'Geography',opts:[
+    {id:'temperature',lbl:'Temperature Map',tag:'THERMAL'},
+    {id:'rainfall',lbl:'Rainfall Distribution',tag:'HYDRO'},
+    {id:'climateZones',lbl:'Ecological Zones',tag:'BIOME'}
+  ]},
+  {id:'demographics',ico:'👥',lbl:'Demographics',opts:[
+    {id:'population',lbl:'Population Distribution',tag:'220M'},
+    {id:'ethnicity',lbl:'Ethnic Composition',tag:'250+'}
+  ]},
+  {id:'economy',ico:'💰',lbl:'Economy',opts:[
+    {id:'gdp',lbl:'GDP by Zone',tag:'$473B'},
+    {id:'inflation',lbl:'Inflation Impact',tag:'~33%'}
+  ]},
+  {id:'agriculture',ico:'🌾',lbl:'Agriculture',opts:[
+    {id:'yield',lbl:'Agricultural Output',tag:'WORLD #1'}
+  ]},
+  {id:'infrastructure',ico:'⚡',lbl:'Infrastructure',opts:[
+    {id:'electricity',lbl:'Electricity Access',tag:'~60%'},
+    {id:'internet',lbl:'Internet Penetration',tag:'55%'},
+    {id:'healthcare',lbl:'Healthcare Access',tag:'INDEX'}
+  ]}
+];
+
+/* ──────────────────────────────────────────────────
+   STATE
+────────────────────────────────────────────────── */
+const S = {cat:null,opt:null,year:2024,zone:'ALL',chart:null,rainAnim:null};
+const DEFAULT_FILLS = {NW:'#18304e',NE:'#152a46',NC:'#102038',SW:'#0e1c32',SS:'#0a1a2e',SE:'#0c1930'};
+
+/* ──────────────────────────────────────────────────
+   BUILD LEFT PANEL
+────────────────────────────────────────────────── */
+function buildCats(){
+  const c = document.getElementById('cats');
+  CATS.forEach(cat=>{
+    const g = document.createElement('div');
+    g.className = 'cat-group';
+    g.innerHTML = `
+      <div class="cat-hd" onclick="toggleCat('${cat.id}',this)">
+        <div class="cat-ico">${cat.ico}</div>
+        <span class="cat-lbl">${cat.lbl}</span>
+        <span class="cat-arr">▾</span>
+      </div>
+      <div class="cat-opts" id="co-${cat.id}">
+        ${cat.opts.map(o=>`
+          <div class="opt" onclick="pickOpt('${cat.id}','${o.id}',this)">
+            <div class="opt-dot"></div>
+            <span class="opt-lbl">${o.lbl}</span>
+            <span class="opt-tag">${o.tag}</span>
+          </div>`).join('')}
+      </div>`;
+    c.appendChild(g);
+  });
+}
+
+function toggleCat(id,hd){
+  const o = document.getElementById('co-'+id);
+  const open = o.classList.contains('show');
+  // close all
+  document.querySelectorAll('.cat-hd').forEach(h=>h.classList.remove('open'));
+  document.querySelectorAll('.cat-opts').forEach(x=>x.classList.remove('show'));
+  if(!open){hd.classList.add('open');o.classList.add('show');}
+}
+
+/* ──────────────────────────────────────────────────
+   PICK OPTION
+────────────────────────────────────────────────── */
+function pickOpt(cat,opt,el){
+  document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+  el.classList.add('sel');
+  S.cat=cat; S.opt=opt;
+  const d = DATA[cat]?.[opt]; if(!d) return;
+  document.getElementById('sel-chip').textContent = d.title;
+  document.getElementById('mode-chip').textContent = d.title.toUpperCase().substring(0,12)+'…';
+  applyMap(d);
+  showBanner(d);
+  renderData(d);
+}
+
+/* ──────────────────────────────────────────────────
+   MAP COLORING
+────────────────────────────────────────────────── */
+function applyMap(d){
+  stopRain();
+  const allZ = document.querySelectorAll('.zone');
+  allZ.forEach(z=>{ z.classList.remove('pulsing','glowing','dim'); });
+  Object.entries(d.zones).forEach(([id,zd])=>{
+    const el = document.getElementById('z-'+id);
+    if(!el) return;
+    el.style.fill = zd.color;
+    if(d.glow){
+      const p = zd.v/100;
+      el.style.filter = `brightness(${.7+p*.8}) drop-shadow(0 0 ${p*14}px ${zd.color})`;
+      if(zd.v>60) el.classList.add('glowing');
+    } else { el.style.filter=''; }
+  });
+  if(d.rain) startRain();
+  updateLegend(d);
+  // Re-apply zone dim if active
+  if(S.zone!=='ALL') applyZoneDim(S.zone);
+}
+
+function resetMap(){
+  stopRain();
+  Object.entries(DEFAULT_FILLS).forEach(([id,c])=>{
+    const el = document.getElementById('z-'+id);
+    if(el){el.style.fill=c;el.style.filter='';}
+  });
+  document.getElementById('legend').classList.remove('show');
+  document.querySelectorAll('.zone').forEach(z=>z.classList.remove('pulsing','glowing','dim'));
+}
+
+/* ──────────────────────────────────────────────────
+   LEGEND
+────────────────────────────────────────────────── */
+function updateLegend(d){
+  const leg = document.getElementById('legend');
+  if(!d.legend){leg.classList.remove('show');return;}
+  document.getElementById('leg-title').textContent = d.title;
+  document.getElementById('leg-items').innerHTML = d.legend.map(i=>`
+    <div class="leg-r">
+      <div class="leg-sw" style="background:${i.color}"></div>
+      <span class="leg-lb">${i.label}</span>
+    </div>`).join('');
+  leg.classList.add('show');
+}
+
+/* ──────────────────────────────────────────────────
+   RAIN ANIMATION
+────────────────────────────────────────────────── */
+function startRain(){
+  const canvas = document.getElementById('rainc');
+  const srf = document.getElementById('msrf');
+  canvas.width = srf.offsetWidth;
+  canvas.height = srf.offsetHeight;
+  canvas.style.display = 'block';
+  const ctx = canvas.getContext('2d');
+  const drops = Array.from({length:55},()=>({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    spd:1.2+Math.random()*2.2,
+    len:5+Math.random()*9,
+    op:.08+Math.random()*.22
+  }));
+  function frame(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drops.forEach(d=>{
+      ctx.beginPath();
+      ctx.strokeStyle=`rgba(40,180,255,${d.op})`;
+      ctx.lineWidth=1;
+      ctx.moveTo(d.x,d.y);
+      ctx.lineTo(d.x-1,d.y+d.len);
+      ctx.stroke();
+      d.y+=d.spd;
+      if(d.y>canvas.height){d.y=-d.len;d.x=Math.random()*canvas.width;}
+    });
+    S.rainAnim=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+function stopRain(){
+  if(S.rainAnim){cancelAnimationFrame(S.rainAnim);S.rainAnim=null;}
+  const c=document.getElementById('rainc');
+  c.style.display='none';
+  const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+}
+
+/* ──────────────────────────────────────────────────
+   BANNER
+────────────────────────────────────────────────── */
+function showBanner(d){
+  document.getElementById('bn-ico').textContent=d.icon;
+  document.getElementById('bn-txt').innerHTML=`Now displaying: <strong>${d.title}</strong> — ${d.desc}`;
+  document.getElementById('banner').classList.add('show');
+}
+
+/* ──────────────────────────────────────────────────
+   RENDER DATA SECTION
+────────────────────────────────────────────────── */
+function renderData(d){
+  document.getElementById('welcome').style.display='none';
+  const view = document.getElementById('data-view');
+  view.classList.add('show');
+
+  if(S.chart){S.chart.destroy();S.chart=null;}
+  const content = document.getElementById('data-content');
+  let h = '';
+
+  // ── Stat cards (if defined)
+  if(d.stats){
+    h+=`<div class="sec-hd"><hr><span>Key Figures</span><hr></div>`;
+    h+=`<div class="stat-row">`;
+    d.stats.forEach(s=>{
+      h+=`<div class="stat-card" style="--ac:${s.ac}">
+        <div class="sc-lbl">${s.lbl}</div>
+        <div class="sc-val">${s.val}</div>
+        <div class="sc-unit">${s.unit}</div>
+      </div>`;
+    });
+    h+=`</div>`;
+  }
+
+  // ── Zone cards
+  h+=`<div class="sec-hd"><hr><span>${d.title} · Zone Breakdown</span><hr></div>`;
+  h+=`<div class="zc-grid">`;
+  Object.entries(d.zones).forEach(([zk,zd])=>{
+    h+=`<div class="zc" onclick="clickZoneCard('${zk}')">
+      <div class="zc-bar" style="background:${zd.color}"></div>
+      <div class="zc-name">${ZONES[zk]?.name||zk}</div>
+      <div class="zc-val">${zd.lbl}</div>
+      <div class="zc-sub">${(zd.detail||'').substring(0,55)}${(zd.detail||'').length>55?'…':''}</div>
+    </div>`;
+  });
+  h+=`</div>`;
+
+  // ── Progress bars (numeric only)
+  const vals = Object.values(d.zones).map(z=>z.v);
+  const isNum = vals.every(v=>typeof v==='number');
+  if(isNum){
+    const maxV = Math.max(...vals);
+    h+=`<div class="sec-hd"><hr><span>Zone Comparison</span><hr></div>`;
+    h+=`<div class="chart-card">
+      <div class="cc-t">Relative Scale · ${d.unit}</div>
+      <div class="cc-sub">All six geopolitical zones compared</div>
+      <div style="padding-top:4px">`;
+    // sort by value desc
+    const sorted = Object.entries(d.zones).sort((a,b)=>b[1].v-a[1].v);
+    sorted.forEach(([zk,zd])=>{
+      const pct = (zd.v/maxV)*100;
+      h+=`<div class="prg-item">
+        <div class="prg-hd">
+          <span class="prg-n">${ZONES[zk]?.name||zk}</span>
+          <span class="prg-v">${zd.lbl}</span>
+        </div>
+        <div class="prg-bg">
+          <div class="prg-fill" data-w="${pct}" style="background:${zd.color};width:0"></div>
+        </div>
+      </div>`;
+    });
+    h+=`</div></div>`;
+  }
+
+  // ── Chart
+  if(d.chartData){
+    h+=`<div class="sec-hd"><hr><span>Data Visualization</span><hr></div>`;
+    h+=`<div class="chart-card">
+      <div class="cc-t">${d.title}</div>
+      <div class="cc-sub">Reference year: ${S.year}</div>
+      <div class="cc-wrap"><canvas id="main-chart"></canvas></div>
+    </div>`;
+  }
+
+  // ── Info block
+  if(d.info){
+    h+=`<div class="sec-hd"><hr><span>Context & Analysis</span><hr></div>`;
+    h+=`<div class="info-blk">
+      <div class="ib-t">${d.icon} ${d.title} — Overview</div>
+      <p class="ib-p">${d.info}</p>
+    </div>`;
+  }
+
+  // ── States list
+  h+=`<div class="sec-hd"><hr><span>States by Zone</span><hr></div>`;
+  h+=`<div class="chart-card"><div class="cc-t">All 36 States + FCT</div><div class="cc-sub">Click zone card above to isolate on map</div>`;
+  h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:8px">`;
+  Object.entries(ZONES).forEach(([zk,zm])=>{
+    const zd = d.zones[zk];
+    h+=`<div style="background:var(--bg3);border-radius:6px;padding:8px 10px;border-left:2px solid ${zd?zd.color:'var(--b2)'}">
+      <div style="font-family:var(--fw);font-size:9px;font-weight:700;color:var(--t2);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px">${zm.name}</div>
+      ${zm.states.map(s=>`<div style="font-size:9.5px;color:var(--t3);padding:1px 0">${s}</div>`).join('')}
+    </div>`;
+  });
+  h+=`</div></div>`;
+
+  content.innerHTML = h;
+
+  // Animate progress bars
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      document.querySelectorAll('.prg-fill').forEach(el=>{
+        el.style.width = el.dataset.w+'%';
+      });
+      document.querySelectorAll('.stat-card').forEach(el=>el.classList.add('loaded'));
+    });
+  });
+
+  // Render chart
+  if(d.chartData) renderChart(d);
+}
+
+/* ──────────────────────────────────────────────────
+   CHART RENDERING
+────────────────────────────────────────────────── */
+function renderChart(d){
+  const el = document.getElementById('main-chart');
+  if(!el) return;
+  Chart.defaults.color='#4a6a88';
+  Chart.defaults.font.family="'JetBrains Mono', monospace";
+  Chart.defaults.font.size=9;
+  const cd=d.chartData;
+  let cfg;
+
+  if(cd.type==='doughnut'){
+    cfg={type:'doughnut',data:{labels:cd.labels,datasets:[{data:cd.data,backgroundColor:cd.colors,borderColor:'#0b1628',borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:9,padding:7,font:{size:9}}}},animation:{animateRotate:true,duration:700}}};
+  } else if(cd.type==='line'){
+    cfg={type:'line',data:{labels:cd.labels,datasets:cd.datasets.map(ds=>({label:ds.label,data:ds.data,borderColor:ds.color,backgroundColor:'transparent',borderWidth:1.5,pointRadius:2,tension:.4}))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:9,padding:6,font:{size:9}}}},
+    scales:{x:{grid:{color:'rgba(255,255,255,.03)'}},y:{grid:{color:'rgba(255,255,255,.03)'}}},animation:{duration:600}}};
+  } else {
+    // bar
+    cfg={type:'bar',data:{labels:cd.labels,datasets:[{data:cd.data,backgroundColor:cd.colors||cd.data.map(()=>cd.color||'#00ff87'),borderColor:'transparent',borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:'rgba(255,255,255,.03)'}},y:{grid:{color:'rgba(255,255,255,.03)'},beginAtZero:true}},animation:{duration:600}}};
+  }
+  S.chart = new Chart(el,cfg);
+}
+
+/* ──────────────────────────────────────────────────
+   TOOLTIP
+────────────────────────────────────────────────── */
+function initTooltip(){
+  const tip = document.getElementById('tip');
+  document.querySelectorAll('.zone').forEach(z=>{
+    z.addEventListener('mouseenter',e=>{
+      const zk=z.dataset.z, zn=z.dataset.n;
+      document.getElementById('tip-z').textContent=zn;
+      let body=`<div class="tip-row"><span class="tip-k">Zone ID</span><span class="tip-v">${zk}</span></div>`;
+      body+=`<div class="tip-row"><span class="tip-k">States</span><span class="tip-v">${ZONES[zk]?.states?.length||'—'}</span></div>`;
+      body+=`<div class="tip-row"><span class="tip-k">Population</span><span class="tip-v">${ZONES[zk]?.pop||'—'}M</span></div>`;
+      if(S.cat&&S.opt){
+        const zd=DATA[S.cat]?.[S.opt]?.zones?.[zk];
+        if(zd){
+          body+=`<div class="tip-row"><span class="tip-k" style="color:var(--cyan)">${DATA[S.cat][S.opt].title}</span><span class="tip-v" style="color:var(--cyan)">${zd.lbl}</span></div>`;
+          if(zd.detail) body+=`<div class="tip-detail">${zd.detail}</div>`;
+        }
+      }
+      document.getElementById('tip-body').innerHTML=body;
+      tip.classList.add('show');
+    });
+    z.addEventListener('mousemove',e=>{
+      tip.style.left=(e.clientX+14)+'px';
+      tip.style.top=(e.clientY-8)+'px';
+    });
+    z.addEventListener('mouseleave',()=>tip.classList.remove('show'));
+    z.addEventListener('click',()=>{
+      const zk=z.dataset.z;
+      const btn=document.querySelector(`.tgl-btn[data-z="${zk}"]`);
+      if(btn) focusZone(btn);
+    });
+  });
+}
+
+/* ──────────────────────────────────────────────────
+   CONTROLS
+────────────────────────────────────────────────── */
+function focusZone(btn){
+  document.querySelectorAll('.tgl-btn[data-z]').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  S.zone=btn.dataset.z;
+  applyZoneDim(S.zone);
+}
+
+function applyZoneDim(zk){
+  document.querySelectorAll('.zone').forEach(z=>{
+    if(zk==='ALL'||z.dataset.z===zk) z.classList.remove('dim');
+    else z.classList.add('dim');
+  });
+  document.getElementById('zone-chip').textContent = zk==='ALL'?'6 Zones Active':`${ZONES[zk]?.name||zk} Focused`;
+}
+
+function clickZoneCard(zk){
+  const btn=document.querySelector(`.tgl-btn[data-z="${zk}"]`);
+  if(btn) focusZone(btn);
+  // scroll map into view
+  document.getElementById('map-wrap').scrollIntoView({behavior:'smooth'});
+}
+
+function setMode(m,btn){
+  document.querySelectorAll('[onclick^="setMode"]').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('map-wrap').style.display=(m==='data')?'none':'';
+  document.getElementById('banner').style.display=(m==='data')?'none':'';
+  document.getElementById('data-sec').style.display=(m==='map')?'none':'';
+}
+
+const STYLE_FILLS = {
+  data:DEFAULT_FILLS,
+  terrain:{NW:'#6a5228',NE:'#7a5a28',NC:'#5a6828',SW:'#3a6038',SS:'#2a5040',SE:'#386038'},
+  political:{NW:'#c44218',NE:'#2855a0',NC:'#8a289a',SW:'#2a8a38',SS:'#8a7a18',SE:'#1a6a9a'},
+  night:{NW:'#04090e',NE:'#030810',NC:'#05090f',SW:'#03070c',SS:'#02060b',SE:'#040810'}
+};
+function setStyle(sty,btn){
+  document.querySelectorAll('[onclick^="setStyle"]').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if(!S.opt){
+    const fills=STYLE_FILLS[sty]||DEFAULT_FILLS;
+    Object.entries(fills).forEach(([id,c])=>{
+      const el=document.getElementById('z-'+id);
+      if(el){el.style.fill=c;el.style.filter='';}
+    });
+  }
+}
+
+/* ──────────────────────────────────────────────────
+   YEAR SLIDER
+────────────────────────────────────────────────── */
+function initSlider(){
+  const sl=document.getElementById('yr-sl');
+  sl.addEventListener('input',()=>{
+    S.year=parseInt(sl.value);
+    document.getElementById('yr-disp').textContent=S.year;
+    document.getElementById('yr-chip').textContent=S.year;
+    // re-render data if active
+    if(S.cat&&S.opt){
+      const d=DATA[S.cat]?.[S.opt];
+      if(d){if(S.chart){S.chart.destroy();S.chart=null;}renderData(d);}
+    }
+  });
+}
+
+/* ──────────────────────────────────────────────────
+   MAP ENTRANCE ANIMATION
+────────────────────────────────────────────────── */
+function mapEntrance(){
+  const zones=['z-NW','z-NE','z-NC','z-SW','z-SS','z-SE'];
+  zones.forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    el.style.opacity='0';
+    el.style.transition='opacity .7s ease, fill .55s ease, filter .3s ease';
+    setTimeout(()=>{ el.style.opacity='1'; }, 150+i*130);
+  });
+}
+
+/* ──────────────────────────────────────────────────
+   INIT
+────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded',()=>{
+  buildCats();
+  initTooltip();
+  initSlider();
+  mapEntrance();
+});
+</script>
+</body>
+</html>
